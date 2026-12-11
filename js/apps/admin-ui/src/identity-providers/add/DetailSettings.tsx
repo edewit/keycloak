@@ -18,10 +18,8 @@ import {
   Divider,
   DropdownItem,
   Form,
-  PageSection,
   Tab,
   TabTitleText,
-  Tabs,
   Content,
   ToolbarItem,
 } from "@patternfly/react-core";
@@ -35,6 +33,8 @@ import {
 } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
+import { AdminPageContent } from "../../components/page/AdminPage";
+import { AdminTabs } from "../../components/routable-tabs/AdminTabs";
 import { useAdminClient } from "../../admin-client";
 import { useConfirmDialog } from "../../components/confirm-dialog/ConfirmDialog";
 import { DynamicComponents } from "../../components/dynamic/DynamicComponents";
@@ -815,8 +815,8 @@ export default function DetailSettings() {
         )}
       />
 
-      <PageSection hasBodyWrapper={false} className="pf-v6-u-p-0">
-        <RoutableTabs isBox defaultLocation={toTab("settings")}>
+      <AdminPageContent>
+        <RoutableTabs defaultLocation={toTab("settings")}>
           <Tab
             id="settings"
             title={<TabTitleText>{t("settings")}</TabTitleText>}
@@ -828,89 +828,88 @@ export default function DetailSettings() {
               sections={sections}
             />
           </Tab>
-          <Tab
-            id="mappers"
-            isHidden={
-              isSPIFFE ||
-              isKubernetes ||
-              isJWTAuthorizationGrant ||
-              isDefaultTrust
-            }
-            data-testid="mappers-tab"
-            title={<TabTitleText>{t("mappers")}</TabTitleText>}
-            {...mappersTab}
-          >
-            <KeycloakDataTable
-              emptyState={
-                <ListEmptyState
-                  message={t("noMappers")}
-                  instructions={t("noMappersInstructions")}
-                  primaryActionText={t("addMapper")}
-                  onPrimaryAction={() =>
-                    void navigate(
-                      toIdentityProviderAddMapper({
-                        realm,
-                        alias: alias!,
-                        providerId: provider.providerId!,
-                        tab: "mappers",
-                      }),
-                    )
+          {!isSPIFFE &&
+            !isKubernetes &&
+            !isJWTAuthorizationGrant &&
+            !isDefaultTrust && (
+              <Tab
+                id="mappers"
+                data-testid="mappers-tab"
+                title={<TabTitleText>{t("mappers")}</TabTitleText>}
+                {...mappersTab}
+              >
+                <KeycloakDataTable
+                  emptyState={
+                    <ListEmptyState
+                      message={t("noMappers")}
+                      instructions={t("noMappersInstructions")}
+                      primaryActionText={t("addMapper")}
+                      onPrimaryAction={() =>
+                        void navigate(
+                          toIdentityProviderAddMapper({
+                            realm,
+                            alias: alias!,
+                            providerId: provider.providerId!,
+                            tab: "mappers",
+                          }),
+                        )
+                      }
+                    />
                   }
+                  loader={loader}
+                  key={key}
+                  ariaLabelKey="mappersList"
+                  searchPlaceholderKey="searchForMapper"
+                  toolbarItem={
+                    <ToolbarItem>
+                      <Button
+                        id="add-mapper-button"
+                        component={(props) => (
+                          <Link
+                            {...props}
+                            to={toIdentityProviderAddMapper({
+                              realm,
+                              alias: alias!,
+                              providerId: provider.providerId!,
+                              tab: "mappers",
+                            })}
+                          />
+                        )}
+                        data-testid="addMapper"
+                      >
+                        {t("addMapper")}
+                      </Button>
+                    </ToolbarItem>
+                  }
+                  columns={[
+                    {
+                      name: "name",
+                      displayKey: "name",
+                      cellRenderer: (row) => (
+                        <MapperLink {...row} provider={provider} />
+                      ),
+                    },
+                    {
+                      name: "category",
+                      displayKey: "category",
+                    },
+                    {
+                      name: "type",
+                      displayKey: "type",
+                    },
+                  ]}
+                  actions={[
+                    {
+                      title: t("delete"),
+                      onRowClick: (mapper) => {
+                        setSelectedMapper(mapper);
+                        toggleDeleteMapperDialog();
+                      },
+                    } as Action<IdPWithMapperAttributes>,
+                  ]}
                 />
-              }
-              loader={loader}
-              key={key}
-              ariaLabelKey="mappersList"
-              searchPlaceholderKey="searchForMapper"
-              toolbarItem={
-                <ToolbarItem>
-                  <Button
-                    id="add-mapper-button"
-                    component={(props) => (
-                      <Link
-                        {...props}
-                        to={toIdentityProviderAddMapper({
-                          realm,
-                          alias: alias!,
-                          providerId: provider.providerId!,
-                          tab: "mappers",
-                        })}
-                      />
-                    )}
-                    data-testid="addMapper"
-                  >
-                    {t("addMapper")}
-                  </Button>
-                </ToolbarItem>
-              }
-              columns={[
-                {
-                  name: "name",
-                  displayKey: "name",
-                  cellRenderer: (row) => (
-                    <MapperLink {...row} provider={provider} />
-                  ),
-                },
-                {
-                  name: "category",
-                  displayKey: "category",
-                },
-                {
-                  name: "type",
-                  displayKey: "type",
-                },
-              ]}
-              actions={[
-                {
-                  title: t("delete"),
-                  onRowClick: (mapper) => {
-                    setSelectedMapper(mapper);
-                    toggleDeleteMapperDialog();
-                  },
-                } as Action<IdPWithMapperAttributes>,
-              ]}
-            />
-          </Tab>
+              </Tab>
+            )}
           {(provider.organizationLinks?.length ?? 0) > 0 && (
             <Tab
               id="organizations"
@@ -918,7 +917,7 @@ export default function DetailSettings() {
               title={<TabTitleText>{t("organizations")}</TabTitleText>}
               {...organizationsTab}
             >
-              <Tabs
+              <AdminTabs
                 activeKey={orgSubTab}
                 onSelect={(_, key) => setOrgSubTab(key as string)}
                 mountOnEnter
@@ -937,7 +936,7 @@ export default function DetailSettings() {
                 >
                   <IdpDomainsTab alias={alias} />
                 </Tab>
-              </Tabs>
+              </AdminTabs>
             </Tab>
           )}
           {isFeatureEnabled(Feature.AdminFineGrainedAuthz) && (
@@ -963,7 +962,7 @@ export default function DetailSettings() {
               </Tab>
             )}
         </RoutableTabs>
-      </PageSection>
+      </AdminPageContent>
     </FormProvider>
   );
 }

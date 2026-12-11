@@ -4,19 +4,14 @@ import {
   AlertVariant,
   Button,
   ButtonVariant,
-  CardTitle,
   Dropdown,
   DropdownItem,
   DropdownList,
   Gallery,
   GalleryItem,
-  Icon,
   MenuToggle,
-  PageSection,
   Split,
   SplitItem,
-  Content,
-  ContentVariants,
 } from "@patternfly/react-core";
 import { DatabaseIcon } from "@patternfly/react-icons";
 import { useMemo, useState } from "react";
@@ -24,8 +19,9 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useAdminClient } from "../admin-client";
 import { useConfirmDialog } from "../components/confirm-dialog/ConfirmDialog";
-import { ClickableCard } from "../components/keycloak-card/ClickableCard";
+import { ProviderPicker } from "../components/keycloak-card/ProviderPicker";
 import { KeycloakCard } from "../components/keycloak-card/KeycloakCard";
+import { AdminPage } from "../components/page/AdminPage";
 import { ViewHeader } from "../components/view-header/ViewHeader";
 import { useRealm } from "../context/realm-context/RealmContext";
 import { useServerInfo } from "../context/server-info/ServerInfoProvider";
@@ -182,12 +178,21 @@ export default function UserFederationSection() {
           components={userFederations.filter((p) => p.config?.enabled)}
         />
       )}
-      <ViewHeader
-        titleKey="userFederation"
-        subKey="userFederationExplain"
-        helpUrl={helpUrls.userFederationUrl}
-      />
-      <PageSection hasBodyWrapper={false} variant="secondary">
+      <AdminPage
+        header={
+          <ViewHeader
+            divider={false}
+            titleKey="userFederation"
+            subKey="userFederationExplain"
+            helpUrl={helpUrls.userFederationUrl}
+          />
+        }
+        contentProps={{
+          hasBodyWrapper: false,
+          variant: "secondary",
+          padding: { default: "padding" },
+        }}
+      >
         {hasFederations ? (
           <>
             <Split hasGutter className="keycloak__user-federation__actions">
@@ -222,48 +227,26 @@ export default function UserFederationSection() {
             <Gallery hasGutter>{cards}</Gallery>
           </>
         ) : (
-          <>
-            <Content>
-              <Content component={ContentVariants.p}>{t("getStarted")}</Content>
-            </Content>
-            <Content>
-              <Content className="pf-v6-u-mt-lg" component={ContentVariants.h2}>
-                {t("add-providers")}
-              </Content>
-            </Content>
-            <hr className="pf-v6-u-mb-lg" />
-            <Gallery hasGutter>
-              {providers.map((p) => (
-                <ClickableCard
-                  key={p.id}
-                  onClick={() =>
-                    void navigate(
-                      toNewCustomUserFederation({ realm, providerId: p.id! }),
-                    )
-                  }
-                  data-testid={`${p.id}-card`}
-                >
-                  <CardTitle>
-                    <Split hasGutter>
-                      <SplitItem>
-                        <Icon size="lg">
-                          <DatabaseIcon />
-                        </Icon>
-                      </SplitItem>
-                      <SplitItem isFilled>
-                        {t("addProvider", {
-                          provider: toUpperCase(p.id!),
-                          count: 4,
-                        })}
-                      </SplitItem>
-                    </Split>
-                  </CardTitle>
-                </ClickableCard>
-              ))}
-            </Gallery>
-          </>
+          <ProviderPicker
+            groups={[
+              {
+                title: t("add-providers"),
+                providers: providers.map(({ id }) => ({
+                  id,
+                  name: t("addProvider", {
+                    provider: toUpperCase(id),
+                    count: 4,
+                  }),
+                  icon: <DatabaseIcon />,
+                })),
+              },
+            ]}
+            onSelect={(providerId) =>
+              void navigate(toNewCustomUserFederation({ realm, providerId }))
+            }
+          />
         )}
-      </PageSection>
+      </AdminPage>
     </>
   );
 }

@@ -13,28 +13,22 @@ import {
   Badge,
   Button,
   ButtonVariant,
-  CardTitle,
   Checkbox,
   Dropdown,
   DropdownGroup,
   DropdownItem,
   DropdownList,
-  Gallery,
   MenuToggle,
-  PageSection,
-  Split,
-  SplitItem,
-  Content,
-  ContentVariants,
   ToolbarItem,
 } from "@patternfly/react-core";
 import { groupBy, sortBy } from "lodash-es";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { useAdminClient } from "../admin-client";
 import { useConfirmDialog } from "../components/confirm-dialog/ConfirmDialog";
-import { ClickableCard } from "../components/keycloak-card/ClickableCard";
+import { ProviderPicker } from "../components/keycloak-card/ProviderPicker";
+import { AdminPage } from "../components/page/AdminPage";
 import { ViewHeader } from "../components/view-header/ViewHeader";
 import { useRealm } from "../context/realm-context/RealmContext";
 import { useServerInfo } from "../context/server-info/ServerInfoProvider";
@@ -202,53 +196,39 @@ export default function IdentityProvidersSection() {
           }}
         />
       )}
-      <ViewHeader
-        titleKey="identityProviders"
-        subKey="listExplain"
-        helpUrl={helpUrls.identityProvidersUrl}
-      />
-      <PageSection
-        hasBodyWrapper={false}
-        variant={!hasProviders ? "secondary" : "default"}
-        className={!hasProviders ? "" : "pf-v6-u-p-0"}
+      <AdminPage
+        header={
+          <ViewHeader
+            divider={false}
+            titleKey="identityProviders"
+            subKey="listExplain"
+            helpUrl={helpUrls.identityProvidersUrl}
+          />
+        }
+        contentProps={
+          hasProviders
+            ? undefined
+            : {
+                hasBodyWrapper: false,
+                variant: "secondary",
+                padding: { default: "padding" },
+              }
+        }
       >
         {!hasProviders && (
-          <>
-            <Content>
-              <Content component={ContentVariants.p}>{t("getStarted")}</Content>
-            </Content>
-            {Object.keys(identityProviders).map((group) => (
-              <Fragment key={group}>
-                <Content>
-                  <Content
-                    className="pf-v6-u-mt-lg"
-                    component={ContentVariants.h2}
-                  >
-                    {group}:
-                  </Content>
-                </Content>
-                <hr className="pf-v6-u-mb-lg" />
-                <Gallery hasGutter>
-                  {sortBy(identityProviders[group], "name").map((provider) => (
-                    <ClickableCard
-                      key={provider.id}
-                      data-testid={`${provider.id}-card`}
-                      onClick={() => navigateToCreate(provider.id)}
-                    >
-                      <CardTitle>
-                        <Split hasGutter>
-                          <SplitItem>
-                            <IconMapper icon={provider.id} />
-                          </SplitItem>
-                          <SplitItem isFilled>{provider.name}</SplitItem>
-                        </Split>
-                      </CardTitle>
-                    </ClickableCard>
-                  ))}
-                </Gallery>
-              </Fragment>
-            ))}
-          </>
+          <ProviderPicker
+            groups={Object.entries(identityProviders).map(
+              ([group, providers]) => ({
+                title: `${group}:`,
+                providers: sortBy(providers, "name").map(({ id, name }) => ({
+                  id,
+                  name,
+                  icon: <IconMapper icon={id} isInline />,
+                })),
+              }),
+            )}
+            onSelect={navigateToCreate}
+          />
         )}
         {hasProviders && (
           <KeycloakDataTable
@@ -346,7 +326,7 @@ export default function IdentityProvidersSection() {
             }
           />
         )}
-      </PageSection>
+      </AdminPage>
     </>
   );
 }

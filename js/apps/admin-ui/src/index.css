@@ -1,28 +1,47 @@
+.pf-v6-c-table > tbody > tr > :is(td, th) {
+  vertical-align: middle;
+}
+
+@media (min-width: 48rem) {
+  .pf-v6-c-data-list.pf-m-grid-md .pf-v6-c-data-list__item-row,
+  .pf-v6-c-data-list.pf-m-grid-md .pf-v6-c-data-list__item-content {
+    align-items: center;
+  }
+}
+
+.pf-v6-c-modal-box__description {
+  --pf-v6-c-modal-box__description--FontSize: var(
+    --pf-t--global--font--size--body--default
+  );
+}
+
+label.pf-v6-c-switch {
+  --pf-v6-c-switch--FontSize: var(--pf-t--global--font--size--body--lg);
+}
+
 img.keycloak__pageheader_brand {
   height: 35px;
 }
 
 .keycloak__form {
   max-width: 1024px;
-  padding-bottom: var(--pf-t--global--spacer--4xl);
+}
+
+form.keycloak__form {
+  --pf-v6-c-form__group--m-action--MarginBlockStart: 0;
+}
+
+form.pf-v6-c-form:where(.pf-m-horizontal) {
+  --pf-v6-c-form--m-horizontal__group-label--md--GridColumnWidth: min(
+    20%,
+    18rem
+  );
 }
 
 input[type="checkbox"] {
   height: 20px;
   width: 20px;
   vertical-align: baseline;
-}
-
-.keycloak__form_actions {
-  position: fixed;
-  bottom: 0px;
-  background-color: var(--pf-v6-c-page__main-section--BackgroundColor);
-  padding-top: var(--pf-t--global--spacer--md);
-  padding-bottom: var(--pf-t--global--spacer--sm);
-  padding-left: var(--pf-t--global--spacer--md);
-  width: 100%;
-  border-top: 1px solid var(--pf-t--global--border--color--default);
-  margin-left: calc(-1 * var(--pf-t--global--spacer--lg));
 }
 
 .keycloak__section_intro__help {
